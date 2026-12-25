@@ -33,7 +33,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       if (cached) {
         return JSON.parse(cached);
       }
-    } catch {}
+    } catch {
+      // Ignore unavailable or malformed cached session data.
+    }
     return null;
   });
 
@@ -72,7 +74,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
                 try {
                   const localAvatar = localStorage.getItem(`ai_cios_avatar_${dbProfile.username || dbProfile.id}`);
                   if (localAvatar) persistedAvatar = localAvatar;
-                } catch {}
+                } catch {
+                  // Keep the backend avatar when local storage is unavailable.
+                }
 
                 const authenticatedUser: AuthUser = {
                   id: dbProfile.id || String(dbProfile.ROWID) || 'db-user',
@@ -87,7 +91,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
                 try {
                   localStorage.setItem('ai_cios_cached_user', JSON.stringify(authenticatedUser));
-                } catch {}
+                } catch {
+                  // The authenticated user can still be used without caching.
+                }
 
                 setUser(authenticatedUser);
               }
@@ -181,7 +187,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
           const updated = { ...prev, avatar: avatarUrl || undefined };
           try {
             localStorage.setItem(`ai_cios_avatar_${prev.username || prev.id}`, avatarUrl || '');
-          } catch {}
+          } catch {
+            // Avatar updates remain available when local storage is unavailable.
+          }
           return updated;
         });
       },
@@ -289,7 +297,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
                       if (finalAvatar) {
                         localStorage.setItem(`ai_cios_avatar_${authenticatedUser.username || authenticatedUser.id}`, finalAvatar);
                       }
-                    } catch {}
+                    } catch {
+                      // The authenticated user can still be used without caching.
+                    }
 
                     setUser(authenticatedUser);
                   }
@@ -344,17 +354,23 @@ export function AuthProvider({ children }: PropsWithChildren) {
           localStorage.removeItem('catalyst_auth');
           localStorage.removeItem('user');
           localStorage.removeItem('ai_cios_cached_user');
-        } catch {}
+        } catch {
+          // Continue logout if browser storage is unavailable.
+        }
 
         try {
           await fetch('/server/ai-cios/auth/logout', { method: 'POST', credentials: 'include' });
-        } catch {}
+        } catch {
+          // Clear the client session even if the backend is unavailable.
+        }
 
         const catalyst = (window as any).catalyst;
         if (catalyst?.auth?.signOut) {
           try {
             await catalyst.auth.signOut();
-          } catch {}
+          } catch {
+            // Continue logout if the Catalyst session cannot be cleared.
+          }
         }
 
         setUser(null);
