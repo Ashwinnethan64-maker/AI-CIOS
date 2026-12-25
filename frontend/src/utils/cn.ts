@@ -9,7 +9,12 @@ export function extractLogo() {
 
 export function sanitizeSearchQuery(q: unknown, max = 100): string {
   if (typeof q !== 'string') return '';
-  return q.slice(0, max).replace(/[\x00-\x1F\x7F]/g, '').trim();
+  return q
+    .slice(0, max)
+    .split('')
+    .filter((char) => char.charCodeAt(0) > 0x1f && char.charCodeAt(0) !== 0x7f)
+    .join('')
+    .trim();
 }
 
 export function sanitizeFirNumber(fir: unknown): string {
