@@ -1,0 +1,9 @@
+# Default repository ownership
+* @Ashwinnethan64-maker
+
+# Explicit paths for clarity during review
+/.github/ @Ashwinnethan64-maker
+/frontend/ @Ashwinnethan64-maker
+/functions/ai-cios/ @Ashwinnethan64-maker
+/docs/ @Ashwinnethan64-maker
+/catalyst.json @Ashwinnethan64-maker
